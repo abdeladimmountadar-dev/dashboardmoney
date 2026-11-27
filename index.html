@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money Manager Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+
+<!-- LOGIN -->
+<section id="loginView" class="login">
+  <form id="loginForm" class="login-card" autocomplete="off">
+    <div class="logo">◈</div>
+    <h1>Money Manager <span>Pro</span></h1>
+    <p class="muted">Sign in to your financial cockpit</p>
+    <label>Username<input id="loginUser" type="text" placeholder="Username" required></label>
+    <label>Password<input id="loginPass" type="password" placeholder="Password" required></label>
+    <div id="loginError" class="error" hidden>Incorrect username or password.</div>
+    <button class="btn primary" type="submit">Sign in</button>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="appView" class="app" hidden>
+  <aside id="sidebar" class="sidebar">
+    <div class="brand"><span class="logo sm">◈</span> Money Manager</div>
+    <nav>
+      <button class="nav active" data-page="dashboard">▦ Dashboard</button>
+      <button class="nav" data-page="add">＋ Add Amount</button>
+      <button class="nav" data-page="history">☰ History</button>
+      <button class="nav" data-page="reports">◔ Reports</button>
+    </nav>
+    <button id="logoutBtn" class="btn ghost logout">⎋ Logout</button>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <button id="menuBtn" class="btn ghost menu">☰</button>
+      <h2 id="pageTitle">Dashboard</h2>
+      <span id="todayLabel" class="muted"></span>
+    </header>
+
+    <!-- Dashboard -->
+    <section id="page-dashboard" class="page">
+      <div class="cards" id="cards"></div>
+      <div class="panel">
+        <h3>Savings / Total Balance history</h3>
+        <div class="chart-box tall"><canvas id="balanceChart"></canvas></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h3>Amounts by category</h3><div class="chart-box"><canvas id="dashDoughnut"></canvas></div></div>
+        <div class="panel"><h3>Financial activity summary</h3><div id="dashBars"></div></div>
+      </div>
+    </section>
+
+    <!-- Add -->
+    <section id="page-add" class="page" hidden>
+      <form id="addForm" class="panel form" novalidate>
+        <h3>Add amount</h3>
+        <label>Category
+          <select id="addCategory">
+            <option value="income">Income</option>
+            <option value="savings">Savings</option>
+            <option value="investment">Investment</option>
+            <option value="consuming">Consuming</option>
+            <option value="sada9a">Sada9a</option>
+          </select>
+        </label>
+        <label>Amount (DH)<input id="addAmount" type="number" step="0.01" min="0.01" placeholder="0.00"></label>
+        <label>Date<input id="addDate" type="date"></label>
+        <div id="addError" class="error" hidden></div>
+        <button class="btn primary" type="submit">Add amount</button>
+      </form>
+    </section>
+
+    <!-- History -->
+    <section id="page-history" class="page" hidden>
+      <div class="panel">
+        <h3>Transaction history</h3>
+        <div class="table-wrap">
+          <table class="tbl"><thead><tr><th>Category</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="historyBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section id="page-reports" class="page" hidden>
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab active" data-mode="daily">Daily</button>
+          <button class="tab" data-mode="weekly">Weekly</button>
+          <button class="tab" data-mode="monthly">Monthly</button>
+        </div>
+        <div class="filters">
+          <label id="fDay">Date<input id="repDay" type="date"></label>
+          <label id="fStart" hidden>Start date<input id="repStart" type="date"></label>
+          <label id="fEnd" hidden>End date<input id="repEnd" type="date"></label>
+          <label id="fMonth" hidden>Month<input id="repMonth" type="month"></label>
+          <button id="pdfDownload" class="btn primary">⬇ Download PDF</button>
+          <button id="pdfPrint" class="btn ghost">🖶 Print PDF</button>
+        </div>
+        <div id="repError" class="error" hidden></div>
+        <p id="repPeriod" class="muted"></p>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h3>Amounts by category</h3><div class="chart-box"><canvas id="doughnutChart"></canvas></div></div>
+        <div class="panel"><h3>Financial activity summary</h3><div id="bars"></div></div>
+      </div>
+      <div class="panel">
+        <h3>Transactions in period</h3>
+        <div class="table-wrap">
+          <table class="tbl"><thead><tr><th>Category</th><th>Amount</th><th>Date</th></tr></thead>
+          <tbody id="repBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- SADA9A POPUP -->
+<div id="sadaModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="rays"></div>
+    <div class="crescent">☪</div>
+    <p class="ayah" dir="rtl" lang="ar">إِنَّ اللَّهَ هُوَ الرَّزَّاقُ ذُو الْقُوَّةِ الْمَتِينُ</p>
+    <p class="muted">Surah Adh-Dhariyat, 51:58</p>
+    <button id="sadaClose" class="btn primary">Close</button>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div id="confirmModal" class="modal" hidden>
+  <div class="modal-card sm">
+    <h3>Delete transaction?</h3>
+    <p class="muted">Its amount will be reversed from the category.</p>
+    <div class="row"><button id="confirmNo" class="btn ghost">Cancel</button><button id="confirmYes" class="btn danger">Delete</button></div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="editModal" class="modal" hidden>
+  <div class="modal-card sm form-modal">
+    <h3>Edit transaction</h3>
+    <label>Category
+      <select id="editCategory">
+        <option value="income">Income</option>
+        <option value="savings">Savings</option>
+        <option value="investment">Investment</option>
+        <option value="consuming">Consuming</option>
+        <option value="sada9a">Sada9a</option>
+      </select>
+    </label>
+    <label>Amount (DH)<input id="editAmount" type="number" step="0.01" min="0.01"></label>
+    <label>Date<input id="editDate" type="date"></label>
+    <div id="editError" class="error" hidden></div>
+    <div class="row">
+      <button id="editCancel" class="btn ghost" type="button">Cancel</button>
+      <button id="editSave" class="btn primary" type="button">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="script.js"></script>
+</body>
+</html>
